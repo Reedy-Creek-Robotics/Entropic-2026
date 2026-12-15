@@ -65,7 +65,7 @@ public class BasicShootDrive extends OpMode {
 
         double intakePower = driver.rightTrigger()-driver.leftTrigger();
 
-        robot.getIntake().setCombinedPower(intakePower);
+        robot.getTransfer().setPower(intakePower);
 
         if(driver.isPressed(Controller.Button.DPAD_UP)){
             shooterSpeed += 100;
@@ -113,10 +113,10 @@ public class BasicShootDrive extends OpMode {
         //TODO: Implement
     }
     private void intake() {
-        robot.getIntake().setIntakePower(1);
+        robot.getTransfer().setPower(1);
     }
     private void purge() {
-        robot.getIntake().setIntakePower(-1);
+        robot.getTransfer().setPower(-1);
     }
 
 }

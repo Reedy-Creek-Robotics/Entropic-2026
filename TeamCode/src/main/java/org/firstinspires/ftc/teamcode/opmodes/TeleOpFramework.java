@@ -57,7 +57,7 @@ public class TeleOpFramework extends OpMode{
             Controller.Button button = control.getKey();
             ButtonEffect effect = control.getValue();
 
-            if (driver.isButtonDown(button))
+            if (driver.isPressed(button))
                 effect.run();
         }
 
@@ -66,7 +66,7 @@ public class TeleOpFramework extends OpMode{
             Controller.Button button = control.getKey();
             ButtonEffect effect = control.getValue();
 
-            if (meta.isButtonDown(button))
+            if (meta.isPressed(button))
                 effect.run();
 
         }

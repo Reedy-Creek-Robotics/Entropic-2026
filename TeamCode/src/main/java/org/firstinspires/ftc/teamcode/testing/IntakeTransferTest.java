@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.testing;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.components.Intake;
+import org.firstinspires.ftc.teamcode.components.Transfer;
 import org.firstinspires.ftc.teamcode.components.Robot;
 import org.firstinspires.ftc.teamcode.game.Controller;
 
@@ -12,7 +12,7 @@ public class IntakeTransferTest extends OpMode {
 
     Robot robot;
 
-    Intake intake;
+    Transfer transfer;
 
     Controller controllerA;
     Controller controllerB;
@@ -21,7 +21,7 @@ public class IntakeTransferTest extends OpMode {
     public void init() {
         robot = new Robot(this);
         robot.init();
-        intake = robot.getIntake();
+        transfer = robot.getTransfer();
         controllerA = new Controller(gamepad1);
         controllerB = new Controller(gamepad2);
     }
@@ -34,10 +34,8 @@ public class IntakeTransferTest extends OpMode {
                 controllerB.rightStickX()
         );
 
-        intake.setIntakePower(controllerA.rightStickY());
-
-        intake.setTransferPower(controllerA.leftStickY());
-
+        transfer.setPower(controllerA.leftStickY());
+        telemetry.addLine("Transfer Power: " + controllerA.leftStickY());
         robot.update();
     }
 }

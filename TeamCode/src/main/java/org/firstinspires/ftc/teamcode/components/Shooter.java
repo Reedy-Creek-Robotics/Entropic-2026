@@ -63,9 +63,8 @@ public class Shooter extends BaseComponent {
 
     @Override
     public void init() {
-        
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         setPIDFCoefficients(new PIDFCoefficients(600, 3, 0, 0, MotorControlAlgorithm.PIDF));
         shootTimer = new ElapsedTime();
@@ -82,6 +81,8 @@ public class Shooter extends BaseComponent {
         telemetry.addData("Shooter Current", getShooterCurrent());
         telemetry.addData("Gate Open", gateOpen);
     }
+
+
 
     public double velocityTicksToDegrees(int ticks) {
         return ticks * degPerTick;
@@ -202,7 +203,7 @@ public class Shooter extends BaseComponent {
     }
 
     /**
-     * Sets the shooter motor to run at it's hold velocity
+     * Sets the shooter motor to run at its hold velocity
      * <p>Hold velocity is the velocity the shooter motor spins at when not shooting</p>
      * <p>See setHoldVelocity( int )</p>
      */
@@ -266,9 +267,7 @@ public class Shooter extends BaseComponent {
         }
 
         @Override
-        public void stop() {
-
-        }
+        public void stop() {}
 
         @Override
         public boolean update() {

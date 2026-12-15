@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.components;
 import android.annotation.SuppressLint;
 
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -26,8 +25,8 @@ public class Robot extends BaseComponent {
     // START COMPONENTS
     private DriveTrain driveTrain;
     private Shooter shooter;
-    private Intake intake;
-    private Turret turret;
+    private Transfer transfer;
+//    private Turret turret;
     // END COMPONENTS
     private int updateCount;
     private ElapsedTime initTime;
@@ -44,12 +43,12 @@ public class Robot extends BaseComponent {
 
         // START COMPONENTS
         driveTrain = new DriveTrain(context, this);
-        intake = new Intake(context, this);
-        turret = new Turret(context, this);
+        transfer = new Transfer(context, this);
+//        turret = new Turret(context, this);
         shooter = new Shooter(context, this);
         // END COMPONENTS
 
-        addSubComponents(driveTrain, intake, turret, shooter);
+        addSubComponents(driveTrain, transfer, shooter);
     }
 
     public RobotContext getRobotContext() {
@@ -238,13 +237,13 @@ public class Robot extends BaseComponent {
     public Shooter getShooter() {
         return shooter;
     }
-    public Intake getIntake(){
-        return intake;
+    public Transfer getTransfer(){
+        return transfer;
     }
     public Telemetry getTelemetry(){
         return telemetry;
     }
-    public Turret getTurret() {return turret;}
+//    public Turret getTurret() {return turret;}
 
 
     private double computeBatteryVoltage() {

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.components.Robot;
@@ -31,7 +30,7 @@ public class WaitAuto extends LinearOpMode {
             telemetry.update();
         }
         robot.getShooter().openGate();
-        robot.getIntake().setCombinedPower(1);
+        robot.getTransfer().setPower(1);
         timer.reset();
         while(timer.milliseconds() < 10000 && opModeIsActive()){
             telemetry.addLine("Shooting...");
