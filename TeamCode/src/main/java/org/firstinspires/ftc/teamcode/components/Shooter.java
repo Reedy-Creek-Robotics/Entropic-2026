@@ -18,10 +18,12 @@ import org.firstinspires.ftc.teamcode.components.core.RobotContext;
 import org.firstinspires.ftc.teamcode.util.HardwareUtil;
 import org.firstinspires.ftc.teamcode.util.LogCatUtil;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
 
 @SuppressLint("DefaultLocale")
 public class Shooter extends BaseComponent {
@@ -31,13 +33,13 @@ public class Shooter extends BaseComponent {
 
     double degPerTick = 12.8571428571;
 
-    double gateOpenPos = 0.98;
-    double gateClosePos = 0.8;
+    double gateOpenPos = 0.55;
+    double gateClosePos = 0.1;
 
     boolean gateOpen;
 
-    int velocityTolerance = 60;
-    int holdVelocity = 1600;
+    int velocityTolerance = 50;
+    int holdVelocity = 600;
 
     private int setVelocity;
 
@@ -49,6 +51,18 @@ public class Shooter extends BaseComponent {
     
     LogCatUtil log;
     HardwareUtil hardwareUtil;
+
+
+    // NOTE: MUST BE SORTED!!
+    // Data in the format distance, velocities
+    Map<Double, Integer> tunedVelocitiesPollen = Map.of(
+            // insert tested data here
+            0.0, 0
+    );
+    Map<Double, Integer> tunedVelocitiesNectar = Map.of(
+            // insert tested data here
+            0.0, 0
+    );
 
     public Shooter(RobotContext context, Robot robot) {
         super(context);
@@ -81,9 +95,6 @@ public class Shooter extends BaseComponent {
         telemetry.addData("Shooter Current", getShooterCurrent());
         telemetry.addData("Gate Open", gateOpen);
     }
-
-
-
     public double velocityTicksToDegrees(int ticks) {
         return ticks * degPerTick;
     }
@@ -115,7 +126,6 @@ public class Shooter extends BaseComponent {
     public void setDirection(DcMotorSimple.Direction direction) {
         shooter.setDirection(direction);
     }
-
     /**
      * Sets the zero power behavior of the shooter motor
      * @param zeroPowerBehavior Zero power behavior to set the shooter motor to
@@ -147,42 +157,39 @@ public class Shooter extends BaseComponent {
         setPIDFCoefficients(shooter.getMode(), coefficients);
     }
 
-    private int findClosestByStream(Enumeration<Integer> sortedNumbers, double target) {
-        return findClosestByStream(Collections.list(sortedNumbers), target);
-    }
+    /**
+     * references the pretested lookup table to decide on velocity
+     * @param distance distance, in inches, from shooter pose to hive
+     * @param isNectar true for shooting nectar and false for pollen
+     * @return requisite TPS to make the shot
+     */
+    public int empiricalShooterVelocities(double distance, boolean isNectar) {
+        Map<Double, Integer> velocities = isNectar ? tunedVelocitiesNectar : tunedVelocitiesPollen;
 
-    private int findClosestByStream(List<Integer> numbers, double target) {
-        return numbers.stream()
-                .min(Comparator.comparingInt(o -> (int) Math.abs(o - target)))
-                .get();
-    }
+        Double[] distanceKeys = (Double[]) velocities.keySet().toArray();
+        int index = Arrays.binarySearch(distanceKeys, distance);
 
-    private int findClosestSmallerByStream(Enumeration<Integer> sortedNumbers, double target) {
-        return findClosestSmallerByStream(Collections.list(sortedNumbers), target);
-    }
-
-    private int findClosestSmallerByStream(List<Integer> numbers, double target) {
-        // returns the largest value less than the target, or the smallest value if none exists
-        if (target < Collections.min(numbers)) {
-            return Collections.min(numbers);
+        // if distance is outside of domain of testing, return the max or min value in the list
+        if (distance < distanceKeys[0]) {
+            return velocities.get(distanceKeys[0]);
         }
-        return numbers.stream()
-                .max(Comparator.comparingInt(o -> (int) o <= target ? (int) o : Integer.MIN_VALUE))
-                .get();
-    }
-
-    private int findClosestLargerByStream(Enumeration<Integer> sortedNumbers, double target) {
-        return findClosestLargerByStream(Collections.list(sortedNumbers), target);
-    }
-
-    private int findClosestLargerByStream(List<Integer> numbers, double target) {
-        // returns the smallest value greater than the target, or the largest value if none exists
-        if (target > Collections.max(numbers)) {
-            return Collections.max(numbers);
+        if (distance > distanceKeys[distanceKeys.length - 1]) {
+            return velocities.get(distanceKeys[distanceKeys.length - 1]);
         }
-        return numbers.stream()
-                .min(Comparator.comparingInt(o -> (int) o >= target ? (int) o : Integer.MAX_VALUE))
-                .get();
+
+        // if the data point already exists, return the data point
+        if (index >= 0) {
+            return velocities.get(distanceKeys[index]);
+        }
+
+
+        // create a secant line to pick a value if it's in between
+        index = -(index + 1);
+        double slope =  (velocities.get(distanceKeys[index + 1]) - velocities.get(distanceKeys[index]))
+                / (distanceKeys[index + 1] - distanceKeys[index]);
+        double deltaX = distance - distanceKeys[index];
+
+        return (int) (velocities.get(distanceKeys[index + 1]) + slope * deltaX);
     }
 
     /**
@@ -203,6 +210,11 @@ public class Shooter extends BaseComponent {
     }
 
     /**
+     * @return current state of the gate (true for open; false for closed)
+     */
+    public boolean getGateState() {return gateOpen;}
+
+    /**
      * Sets the shooter motor to run at its hold velocity
      * <p>Hold velocity is the velocity the shooter motor spins at when not shooting</p>
      * <p>See setHoldVelocity( int )</p>
@@ -212,11 +224,17 @@ public class Shooter extends BaseComponent {
         setVelocity = holdVelocity;
     }
 
+    /**
+     * Sets the gate to the open state
+     */
     public void openGate(){
         gate.setPosition(gateOpenPos);
         gateOpen = true;
     }
 
+    /**
+     * Sets the gate to the closed state
+     */
     public void closeGate(){
         gate.setPosition(gateClosePos);
         gateOpen = false;

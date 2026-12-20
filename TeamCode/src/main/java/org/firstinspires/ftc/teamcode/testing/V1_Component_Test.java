@@ -8,12 +8,12 @@ import java.util.Map;
 
 import org.firstinspires.ftc.teamcode.opmodes.TeleOpFramework;
 
-@TeleOp(name = "V1 Component Test")
+@TeleOp(name = "V1 Component Test", group = "testing")
 public class V1_Component_Test extends TeleOpFramework {
     int shooterSpeed = 0;
+    int velocityIncrement = 100;
     boolean shooterOn = false;
-    boolean gateOpen = false;
-
+    boolean manualIntake = true;
 
     @Override
     public void init() {
@@ -23,40 +23,59 @@ public class V1_Component_Test extends TeleOpFramework {
         controlMapDriver = Map.of(
                 Controller.Button.DPAD_UP, this::velocityUp,
                 Controller.Button.DPAD_DOWN, this::velocityDown,
-                Controller.Button.RIGHT_BUMPER, this::setGateOpen,
-                Controller.Button.LEFT_BUMPER, this::setGateOpen,
-                Controller.Button.SOUTH, this::shooterEnabled
+                Controller.Button.DPAD_RIGHT, this::velocityIncrementUp,
+                Controller.Button.DPAD_LEFT, this::velocityIncrementDown,
+                Controller.Button.SOUTH, this::shooterEnabled,
+                Controller.Button.NORTH, this::setSpeed600,
+                Controller.Button.EAST, this::intakeEnabled
         );
         controlMapMeta = Map.of(
-                // add meta controls here3
+                // add meta controls here
         );
     }
 
     @Override
     public void loop() {  // update gate
-        if (gateOpen) {robot.getShooter().openGate();}
-        else {robot.getShooter().closeGate();}
-        gateOpen = false; // reset gate for next iteration
-
         // set shooter speed
-        robot.getShooter().setVelocity(shooterSpeed);
+        if (shooterOn) {
+            robot.getShooter().setVelocity(shooterSpeed);
+        } else {
+            robot.getShooter().setVelocity(0);
+        }
 
-        double transferPower = driver.analogValue(Controller.AnalogControl.RIGHT_TRIGGER) - driver.analogValue(Controller.AnalogControl.LEFT_TRIGGER);
-        robot.getTransfer().setPower(transferPower * 0.6);
+        if (manualIntake) {
+            double transferPower = driver.analogValue(Controller.AnalogControl.RIGHT_TRIGGER) - driver.analogValue(Controller.AnalogControl.LEFT_TRIGGER);
+            robot.getTransfer().setPower(transferPower);
+        } else {
+            robot.getTransfer().setPower(1.0);
+        }
+
+        if (driver.isButtonDown(Controller.Button.RIGHT_BUMPER) || driver.isButtonDown(Controller.Button.LEFT_BUMPER)) {
+            robot.getShooter().openGate();
+        } else {
+            robot.getShooter().closeGate();
+        }
 
         /* TELEMETRY */
         telemetry.addData("Alliance", robotContext.getAlliance());
-        telemetry.addLine("Shooter On: " +  shooterOn);
+        telemetry.addLine("Shooter On: " + shooterOn);
         telemetry.addLine("Target TPS: " + shooterSpeed);
+        telemetry.addLine("Actual TPS: " + robot.getShooter().getVelocity());
+        telemetry.addLine("TPS Increment: " + velocityIncrement);
+        telemetry.addLine("Gate Open: " + robot.getShooter().getGateState());
 
         super.loop();
     }
 
     // BUTTON EFFECTS
     private void shooterEnabled() {shooterOn = !shooterOn;}
-    private void setGateOpen() {this.gateOpen = true;}
-    private void velocityUp() {shooterSpeed += 100;}
-    private void velocityDown() {shooterSpeed -= 100;}
+    private void intakeEnabled() {manualIntake = !manualIntake;}
+    private void velocityUp() {shooterSpeed += velocityIncrement;}
+    private void velocityDown() {shooterSpeed -= velocityIncrement;}
+    private void velocityIncrementUp() {velocityIncrement += 10;}
+    private void velocityIncrementDown() {velocityIncrement -= 10;}
+    private void setSpeed600() {shooterSpeed = 600;}
+
 
 
 }
