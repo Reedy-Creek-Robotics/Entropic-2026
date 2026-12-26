@@ -7,6 +7,11 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.game.Controller;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 import org.firstinspires.ftc.teamcode.opmodes.TeleOpFramework;
 
@@ -21,19 +26,25 @@ public class TeleOpMain extends TeleOpFramework {
     public void init() {
         super.init();
 
-        // set control maps
-        controlMapDriver = Map.of(
-                Controller.Button.DPAD_UP, this::velocityUp,
-                Controller.Button.DPAD_DOWN, this::velocityDown,
-                Controller.Button.DPAD_RIGHT, this::velocityIncrementUp,
-                Controller.Button.DPAD_LEFT, this::velocityIncrementDown,
-                Controller.Button.SOUTH, this::shooterEnabled,
-                Controller.Button.NORTH, this::setSpeed600,
-                Controller.Button.EAST, this::intakeEnabled
+        controlMapDriver = Arrays.asList(
+                new ButtonMapping(Controller.Button.DPAD_UP, ButtonInteraction.PRESSED, this::velocityUp),
+                new ButtonMapping(Controller.Button.DPAD_DOWN, ButtonInteraction.PRESSED, this::velocityDown),
+                new ButtonMapping(Controller.Button.DPAD_RIGHT, ButtonInteraction.PRESSED, this::velocityIncrementUp),
+                new ButtonMapping(Controller.Button.DPAD_LEFT, ButtonInteraction.PRESSED, this::velocityIncrementDown),
+                new ButtonMapping(Controller.Button.SOUTH, ButtonInteraction.PRESSED, this::shooterEnabled),
+                new ButtonMapping(Controller.Button.NORTH, ButtonInteraction.PRESSED, this::setSpeed600),
+                new ButtonMapping(Controller.Button.EAST, ButtonInteraction.PRESSED, this::intakeEnabled)
         );
-        controlMapMeta = Map.of(
-                // add meta controls here
+        controlMapAnalogDriver = Arrays.asList(
+                // insert controls here
         );
+        controlMapMeta = Arrays.asList(
+                // insert mappings here
+        );
+        controlMapAnalogMeta = Arrays.asList(
+                // insert controls here
+        );
+
     }
 
     @Override
@@ -70,6 +81,10 @@ public class TeleOpMain extends TeleOpFramework {
         super.loop();
     }
 
+    private void saveRobotState() {
+        HashMap<String, Object> board = blackboard;
+    }
+
     // BUTTON EFFECTS
     private void shooterEnabled() {shooterOn = !shooterOn;}
     private void intakeEnabled() {manualIntake = !manualIntake;}
@@ -78,7 +93,5 @@ public class TeleOpMain extends TeleOpFramework {
     private void velocityIncrementUp() {velocityIncrement += 10;}
     private void velocityIncrementDown() {velocityIncrement -= 10;}
     private void setSpeed600() {shooterSpeed = 600;}
-
-
 
 }

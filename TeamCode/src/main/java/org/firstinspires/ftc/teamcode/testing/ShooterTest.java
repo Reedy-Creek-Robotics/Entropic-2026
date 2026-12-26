@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.components.Shooter;
 import org.firstinspires.ftc.teamcode.components.Robot;
+import org.firstinspires.ftc.teamcode.components.core.RobotContext;
+import org.firstinspires.ftc.teamcode.components.core.RobotDescriptor;
 import org.firstinspires.ftc.teamcode.game.Controller;
 
 @TeleOp(name="Shooter Test", group="testing")
@@ -19,11 +21,9 @@ public class ShooterTest extends OpMode {
 
     Controller controllerA;
     Controller controllerB;
-
     @Override
     public void init() {
         robot = new Robot(this);
-        robot.init();
         shooter = robot.getShooter();
         controllerA = new Controller(gamepad1);
         controllerB = new Controller(gamepad2);

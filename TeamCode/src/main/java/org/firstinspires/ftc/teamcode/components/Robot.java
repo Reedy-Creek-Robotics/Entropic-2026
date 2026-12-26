@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.components;
 import android.annotation.SuppressLint;
 
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -12,9 +13,12 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.components.core.BaseComponent;
 import org.firstinspires.ftc.teamcode.components.core.RobotContext;
 import org.firstinspires.ftc.teamcode.components.core.RobotDescriptor;
+import org.firstinspires.ftc.teamcode.game.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.util.ErrorUtil;
 import org.firstinspires.ftc.teamcode.util.FileUtil;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class Robot extends BaseComponent {
@@ -31,6 +35,7 @@ public class Robot extends BaseComponent {
     private int updateCount;
     private ElapsedTime initTime;
     private ElapsedTime firstUpdateTime;
+    private static final String ROBOT_STATE_BLACKBOARD_KEY = "robot state";
 
     public Robot(OpMode opMode){
         this(opMode, false);
@@ -108,91 +113,29 @@ public class Robot extends BaseComponent {
         telemetry.clear();
     }
 
-    /*
-    TODO:
-        * Do we need all of the save and load from disk methods anymore?
-        * we could update these into using the new blackboard system
-        * either way, these methods still need to be reimplemented for BioBuzz
-     */
-
-    public void saveStateToDisk() {
-        saveStateToDisk("robot-state");
+    public Pose getPose() {
+        return this.driveTrain.getFollower().pose();
     }
-
-    public void saveStateToDisk(String filename) {
-    }
-
-    public void saveStateToDisk(RobotState state) {
-        saveStateToDisk("robot-state", state);
-    }
-
-    public void saveStateToDisk(String filename, RobotState state) {
-        FileUtil.writeLines(
-                filename,
-                state.alliance(),
-                state.pattern(),
-                state.balls()
-        );
-    }
-
-    public void loadStateFromDisk() {
-        loadStateFromDisk("robot-state");
-    }
-
-    public void loadStateFromDisk(String filename) {
-        List<String> lines = FileUtil.readLines(filename);
-        if (!lines.isEmpty()) {
-            try {
-                if (lines.size() != 7) {
-                    throw new IllegalArgumentException("Expected 7 lines but found [" + lines.size() + "]");
-                }
-            } catch (Exception e) {
-                telemetry.addData("Error loading robot state", ErrorUtil.convertToString(e));
-            }
-
-            double posX = 0;
-            double posY = 0;
-            double posH = 0;
-            boolean alliance = false;
-            int posT = 0;
-            int pattern = 0;
-            int[] balls = {};
-            String line = "";
-            for(int i = 0; i < lines.size(); i++){
-                line = lines.get(i);
-                switch(i){
-                    case 0:
-                        posX = Double.parseDouble(line);
-                        break;
-                    case 1:
-                        posY = Double.parseDouble(line);
-                        break;
-                    case 2:
-                        posH = Double.parseDouble(line);
-                        break;
-                    case 3:
-                        alliance = Boolean.parseBoolean(line);
-                        break;
-                    case 4:
-                        posT = Integer.parseInt(line);
-                        break;
-//                    case 5:
-//                        pattern = Integer.parseInt(line);
-//                        break;
-//                    case 6:
-//                        balls = Arrays.stream(line.split(","))
-//                                .mapToInt(Integer::parseInt)
-//                                .toArray();
-                    }
-                }
-
-            context.alliance = alliance;
+    public Pose getTargetGoal() {
+        Pose location = this.getPose();
+        if (context.alliance) { // if blue
+            if (location.y() < 72)
+                return BioBuzzConstants.blueHive1;
+            else
+                return BioBuzzConstants.blueHive2;
+        } else {
+            if (location.y() < 72)
+                return BioBuzzConstants.redHive1;
+            else
+                return BioBuzzConstants.redHive2;
         }
-
-            // Now that the position has been consumed, remove the file
-            FileUtil.removeFile(filename);
     }
-
+    public List<BioBuzzConstants.Element> getHeldElements() {
+        //TODO: implement with color sensor and transfer
+        List<BioBuzzConstants.Element> elements = new ArrayList<>();
+        elements.add(BioBuzzConstants.Element.POLLEN);
+        return elements;
+    }
 
     @SuppressLint("DefaultLocale")
     private void computeUpdatesPerSecond() {
@@ -203,8 +146,9 @@ public class Robot extends BaseComponent {
     }
 
     /**
-     * false - red (tag 24)<br>
-     * true - blue (tag 20)
+     * creates a robot context for component creation
+     * @param opMode current opMode running
+     * @param alliance false for red; true for blue
      */
     public static RobotContext createRobotContext(OpMode opMode, boolean alliance){
         return new RobotContext(
@@ -240,10 +184,8 @@ public class Robot extends BaseComponent {
     public Transfer getTransfer(){
         return transfer;
     }
-    public Telemetry getTelemetry(){
-        return telemetry;
-    }
 //    public Turret getTurret() {return turret;}
+    public Telemetry getTelemetry(){return telemetry;}
 
 
     private double computeBatteryVoltage() {
@@ -257,35 +199,51 @@ public class Robot extends BaseComponent {
         return result;
     }
 
-
-
     public static class RobotState {
-        boolean alliance;
-        /**
-         * 0 - N/A<br>
-         * 1 - GPP<br>
-         * 2 - PGP<br>
-         * 3 - PPG<br>
-         */
-        int pattern;
-        int[] balls;
-
-        public RobotState(int pattern, int[] balls, boolean alliance){
-            this.alliance = alliance;
-            this.pattern = pattern;
-            this.balls = balls;
+        private RobotContext robotContext;
+        private Pose robotPose;
+        private List<BioBuzzConstants.Element> heldBalls;
+        public RobotState(RobotContext robotContext, Pose robotPose, List<BioBuzzConstants.Element> heldBalls){
+            this.robotContext = robotContext;
+            this.robotPose = robotPose;
+            this.heldBalls = heldBalls;
         }
 
-        public boolean alliance(){
-            return alliance;
+        public RobotContext robotContext(){
+            return robotContext;
         }
 
-        public int pattern(){
-            return pattern;
+        public Pose robotPose(){
+            return robotPose;
         }
 
-        public int[] balls() {
-            return balls;
+        public List<BioBuzzConstants.Element> heldBalls() {
+            return heldBalls;
         }
     }
+
+    public void saveStateToBlackboard(HashMap<String, Object> blackboard) {
+        blackboard.put(ROBOT_STATE_BLACKBOARD_KEY, new RobotState(
+                this.getRobotContext(),
+                this.getPose(),
+                this.getHeldElements()
+        ));
+    }
+
+    public void readStateFromBlackboard(HashMap<String, Object> blackboard) {
+        Object data = blackboard.get(Robot.ROBOT_STATE_BLACKBOARD_KEY);
+        if (data instanceof RobotState) {
+            RobotState state = (RobotState) data;
+            loadFromState(state);
+        } else {
+            throw new IllegalArgumentException("Blackboard robot state not found");
+        }
+    }
+    public void loadFromState(RobotState state) {
+        this.context = state.robotContext();
+        this.driveTrain.getFollower().setPose(state.robotPose());
+        //TODO: actually implement the held elements and any other saved variables
+    }
+
+
 }

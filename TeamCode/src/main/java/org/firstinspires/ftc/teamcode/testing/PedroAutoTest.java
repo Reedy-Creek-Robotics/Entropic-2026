@@ -4,17 +4,14 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.components.Robot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.util.LogCatUtil;
 
 import java.util.concurrent.TimeUnit;
 
@@ -96,7 +93,7 @@ public class PedroAutoTest extends LinearOpMode {
         robot = new Robot(this, alliance);
         robot.init();
 
-         follower = Constants.create(hardwareMap);
+         follower = Constants.createFollower(hardwareMap);
         pathTimer = new Timer();
         opmodeTimer = new Timer();
         opmodeTimer.reset();

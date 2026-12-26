@@ -15,15 +15,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.components.core.BaseComponent;
 import org.firstinspires.ftc.teamcode.components.core.Command;
 import org.firstinspires.ftc.teamcode.components.core.RobotContext;
+import org.firstinspires.ftc.teamcode.game.BioBuzzConstants;
+import org.firstinspires.ftc.teamcode.util.DistanceUtil;
 import org.firstinspires.ftc.teamcode.util.HardwareUtil;
 import org.firstinspires.ftc.teamcode.util.LogCatUtil;
+import org.firstinspires.ftc.teamcode.util.ScalingUtil;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Enumeration;
-import java.util.List;
-import java.util.Map;
 
 @SuppressLint("DefaultLocale")
 public class Shooter extends BaseComponent {
@@ -33,15 +31,16 @@ public class Shooter extends BaseComponent {
 
     double degPerTick = 12.8571428571;
 
-    double gateOpenPos = 0.55;
-    double gateClosePos = 0.1;
+    double gateOpenPos = 0.45;
+    double gateClosePos = 0.15;
 
     boolean gateOpen;
 
     int velocityTolerance = 50;
     int holdVelocity = 600;
+    boolean autoAdjustVelocity = false;
 
-    private int setVelocity;
+    private int targetVelocity;
 
     private final Robot robot;
 
@@ -53,16 +52,25 @@ public class Shooter extends BaseComponent {
     HardwareUtil hardwareUtil;
 
 
-    // NOTE: MUST BE SORTED!!
-    // Data in the format distance, velocities
-    Map<Double, Integer> tunedVelocitiesPollen = Map.of(
-            // insert tested data here
-            0.0, 0
-    );
-    Map<Double, Integer> tunedVelocitiesNectar = Map.of(
-            // insert tested data here
-            0.0, 0
-    );
+    // Data in the format distance (inches from front of bot), velocities (TPS)
+    public static final DataPoint[] tunedVelocitiesPollen = new DataPoint[] {
+        new DataPoint(22.0, 570),
+        new DataPoint(28.0, 560),
+        new DataPoint(34.0, 565),
+        new DataPoint(42.0, 570),
+        new DataPoint(48.0, 585),
+        new DataPoint(54.0, 605),
+        new DataPoint(60.0, 630)
+    };
+    public static final DataPoint[] tunedVelocitiesNectar = new DataPoint[] {
+        new DataPoint(22.0, 590),
+        new DataPoint(28.0, 580),
+        new DataPoint(34.0, 580),
+        new DataPoint(42.0, 595),
+        new DataPoint(48.0, 615),
+        new DataPoint(54.0, 630),
+        new DataPoint(60.0, 635)
+    };
 
     public Shooter(RobotContext context, Robot robot) {
         super(context);
@@ -82,6 +90,10 @@ public class Shooter extends BaseComponent {
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         setPIDFCoefficients(new PIDFCoefficients(600, 3, 0, 0, MotorControlAlgorithm.PIDF));
         shootTimer = new ElapsedTime();
+
+        // ensure the velocity data is sorted for future binary searches
+        Arrays.sort(tunedVelocitiesPollen);
+        Arrays.sort(tunedVelocitiesNectar);
     }
 
 
@@ -89,8 +101,13 @@ public class Shooter extends BaseComponent {
     public void update() {
         telemetry.addLine(String.format("Shooter Velocity: %4d / %4d  (tick) | Ready: %b",
                 (int) shooter.getVelocity(),
-                setVelocity,
+                targetVelocity,
                 isBusy()));
+
+        if (autoAdjustVelocity) {
+            double distanceToGoal = DistanceUtil.distanceBetween(robot.getPose(), robot.getTargetGoal());
+            this.targetVelocity = empiricalShooterVelocities(distanceToGoal, robot.getHeldElements().get(0));
+        }
 
         telemetry.addData("Shooter Current", getShooterCurrent());
         telemetry.addData("Gate Open", gateOpen);
@@ -109,7 +126,7 @@ public class Shooter extends BaseComponent {
     }
 
     /**
-     * @return Returns the shooter DcMotorEx to use outside of the component, for example, for getting the current in the Transfer component.
+     * @return Returns the shooter DcMotorEx to use outside the component, for example, for getting the current in the Transfer component.
      */
     protected DcMotorEx getShooter(){
         return shooter;
@@ -160,36 +177,39 @@ public class Shooter extends BaseComponent {
     /**
      * references the pretested lookup table to decide on velocity
      * @param distance distance, in inches, from shooter pose to hive
-     * @param isNectar true for shooting nectar and false for pollen
+     * @param ball type of ball entering the shooter
      * @return requisite TPS to make the shot
      */
-    public int empiricalShooterVelocities(double distance, boolean isNectar) {
-        Map<Double, Integer> velocities = isNectar ? tunedVelocitiesNectar : tunedVelocitiesPollen;
+    public int empiricalShooterVelocities(double distance, BioBuzzConstants.Element ball) {
+        if (ball == null)
+            ball = BioBuzzConstants.Element.POLLEN;
+        DataPoint[] velocities = ball.isNectar() ? tunedVelocitiesNectar : tunedVelocitiesPollen;
 
-        Double[] distanceKeys = (Double[]) velocities.keySet().toArray();
-        int index = Arrays.binarySearch(distanceKeys, distance);
+        // find the index of the element just larger than the current distance
+        int index = Arrays.binarySearch(velocities, new DataPoint(distance, 0));
 
-        // if distance is outside of domain of testing, return the max or min value in the list
-        if (distance < distanceKeys[0]) {
-            return velocities.get(distanceKeys[0]);
-        }
-        if (distance > distanceKeys[distanceKeys.length - 1]) {
-            return velocities.get(distanceKeys[distanceKeys.length - 1]);
-        }
-
-        // if the data point already exists, return the data point
+        // if the velocity is in the list, use it
         if (index >= 0) {
-            return velocities.get(distanceKeys[index]);
+            return velocities[index].velocity;
         }
 
+        index = -index - 2;
+        // if the velocity is outside tested values, return the most extreme value
+        if (index == 0) {
+            return velocities[0].velocity;
+        }
+        if (index == velocities.length) {
+            return velocities[velocities.length - 1].velocity;
+        }
 
-        // create a secant line to pick a value if it's in between
-        index = -(index + 1);
-        double slope =  (velocities.get(distanceKeys[index + 1]) - velocities.get(distanceKeys[index]))
-                / (distanceKeys[index + 1] - distanceKeys[index]);
-        double deltaX = distance - distanceKeys[index];
+        DataPoint lowerBound = velocities[index];
+        DataPoint upperBound = velocities[index + 1];
 
-        return (int) (velocities.get(distanceKeys[index + 1]) + slope * deltaX);
+        return (int) ScalingUtil.scaleLinear(
+                distance,
+                lowerBound.distance, upperBound.distance,
+                lowerBound.velocity, upperBound.velocity
+        );
     }
 
     /**
@@ -197,8 +217,8 @@ public class Shooter extends BaseComponent {
      * @param velocity Target velocity for the shooter motor
      */
     public void setVelocity(int velocity){
-        setVelocity = velocity;
-        shooter.setVelocity(setVelocity);
+        targetVelocity = velocity;
+        shooter.setVelocity(targetVelocity);
     }
 
     /**
@@ -221,7 +241,7 @@ public class Shooter extends BaseComponent {
      */
     public void holdVelocity(){
         shooter.setVelocity(holdVelocity);
-        setVelocity = holdVelocity;
+        targetVelocity = holdVelocity;
     }
 
     /**
@@ -244,10 +264,10 @@ public class Shooter extends BaseComponent {
     public boolean isBusy() {
         // If the velocity is within the tolerance for stabilizationTime milliseconds, return false (not busy)
         log.debug("Current Velocity: " + shooter.getVelocity());
-        log.debug("Set Velocity: " + setVelocity);
+        log.debug("Set Velocity: " + targetVelocity);
         log.debug("Velocity Tolerance: " + velocityTolerance);
 
-        return (shooter.getVelocity() < (setVelocity - velocityTolerance)) && (shooter.getVelocity() > (setVelocity + velocityTolerance));
+        return (shooter.getVelocity() < (targetVelocity - velocityTolerance)) && (shooter.getVelocity() > (targetVelocity + velocityTolerance));
 
     }
 
@@ -314,6 +334,20 @@ public class Shooter extends BaseComponent {
         @Override
         public boolean update() {
             return isBusy();
+        }
+    }
+
+    public static class DataPoint implements Comparable<DataPoint> {
+        double distance;
+        int velocity;
+        DataPoint(double distance, int velocity) {
+            this.distance = distance;
+            this.velocity = velocity;
+        }
+
+        @Override
+        public int compareTo(DataPoint other) {
+            return (int) Math.signum((this.distance - other.distance));
         }
     }
 }

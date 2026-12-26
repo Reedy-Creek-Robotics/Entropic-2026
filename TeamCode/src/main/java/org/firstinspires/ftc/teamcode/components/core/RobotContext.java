@@ -23,9 +23,6 @@ public class RobotContext {
      * true - blue
      */
     public boolean alliance;
-
-    List<Integer> lastTrackingEncPositions = new ArrayList<>();
-    List<Integer> lastTrackingEncVels = new ArrayList<>();
     public RobotContext(OpMode opMode, RobotDescriptor descriptor) {
         this(opMode, descriptor, true);
     }
@@ -66,26 +63,4 @@ public class RobotContext {
         return alliance;
     }
     public void setAlliance(boolean alliance) {this.alliance = alliance;}
-
-
-    /*public enum Alliance{
-        BLUE(1,-90),
-        RED(-1,90);
-
-        int value;
-        int rotation;
-
-        Alliance(int value, int rotation) {
-            this.value = value;
-            this.rotation = rotation;
-        }
-
-        public int getValue() {
-            return value;
-        }
-
-        public int getRotation() {
-            return rotation;
-        }
-    }*/
 }

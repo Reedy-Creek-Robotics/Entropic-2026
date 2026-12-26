@@ -17,6 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.components.core.BaseComponent;
 import org.firstinspires.ftc.teamcode.components.core.RobotContext;
+import org.firstinspires.ftc.teamcode.game.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.util.ArrayUtil;
 import org.firstinspires.ftc.teamcode.util.HardwareUtil;
 import org.firstinspires.ftc.teamcode.util.LogCatUtil;
@@ -64,11 +65,6 @@ public class Turret extends BaseComponent {
     static double effectiveTicksPerRev = baseTicksPerRev * gearRatio;
     static double effectiveTicksPerDeg = effectiveTicksPerRev / 360;
 
-    // TARGET POSITIONS:
-    static Pose redHive1 = new Pose(58, 52, Math.toRadians(0));
-    static Pose redHive2 = new Pose(58, 90, Math.toRadians(180));
-    static Pose blueHive1 = new Pose(84, 52, Math.toRadians(0));
-    static Pose blueHive2 = new Pose(84, 90, Math.toRadians(180));
     Pose currentPosition = new Pose(0, 0);
     Pose targetGoal;
 
@@ -116,18 +112,18 @@ public class Turret extends BaseComponent {
         turretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // initialize location
-        currentPosition = new Pose(0, 0, 0); //TODO: interface with robot for location
-        targetGoal = chooseTargetGoal(currentPosition);
+        currentPosition = robot.getPose();
+        targetGoal = robot.getTargetGoal();
     }
 
     @Override
     public void update(){
         // update location
-//        currentPosition = robot.getPose(); TODO: update location based on robot
+        currentPosition = robot.getPose();
         turretPos = turretMotor.getCurrentPosition() + turretOffset;
 
         // update desired angle
-        targetGoal = chooseTargetGoal(currentPosition);
+        targetGoal = robot.getTargetGoal();
         if (autoAim) {
             targetDeg = headingToGoalFromPose(currentPosition);
             normalizeTargetDegree();
@@ -190,20 +186,6 @@ public class Turret extends BaseComponent {
         turretMotor.setPower(power * direction);
     }
 
-
-    private Pose chooseTargetGoal(Pose location) {
-        if (context.alliance) { // if blue
-            if (location.y() < 72)
-                return blueHive1;
-            else
-                return blueHive2;
-        } else {
-            if (location.y() < 72)
-                return redHive1;
-            else
-                return redHive2;
-        }
-    }
     public double headingToGoalFromPose(Pose pose){
         // calculate angle to goal from robot position
         double deltaY = targetGoal.y() - pose.y();

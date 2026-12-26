@@ -83,7 +83,7 @@ public class Controller {
     public static class AnalogConfig {
 
         /**
-         * The dead zone for the component as a fraction from 0 - 1.
+         * The dead zone for the component as a value from 0 to 1.
          */
         public double deadZone = DEFAULT_DEAD_ZONE;
 
@@ -141,7 +141,7 @@ public class Controller {
 
     /**
      * The set of currently pressed buttons.  Used for debouncing, a button in this set must be
-     * released before it can pressed again.
+     * released before it can be pressed again.
      */
     private Set<Button> pressedButtons = new HashSet<>();
 
@@ -269,6 +269,9 @@ public class Controller {
         return gamepad.atRest();
     }
 
+    /**
+     * Determines whether a button is pressed but not held down
+     */
     public boolean isPressed(Button button) {
         boolean buttonDown = isButtonDown(button);
         if (buttonDown) {
@@ -293,7 +296,6 @@ public class Controller {
             return false;
         }
     }
-
     public boolean isButtonDown(Button button) {
         return isButtonDownInternal(button) ||
                 isButtonDownInternal(button.getAlias());
@@ -379,7 +381,7 @@ public class Controller {
     }
 
     public static boolean nonZero(double analogValue){
-        return analogValue >= DEFAULT_DEAD_ZONE ? true : false;
+        return analogValue >= DEFAULT_DEAD_ZONE;
     }
 
 }

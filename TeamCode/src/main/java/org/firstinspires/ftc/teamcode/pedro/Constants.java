@@ -11,7 +11,6 @@ import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -66,7 +65,7 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(71.09528556974477);
             }
     );
-    public static Follower create(HardwareMap h) {
+    public static Follower createFollower(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, pinpointLocalizerConstants),
                 new Mecanum(h, driveConfig),

@@ -4,7 +4,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.game.Controller;
 
+import java.util.Arrays;
 import java.util.Map;
+
+
 
 import org.firstinspires.ftc.teamcode.opmodes.TeleOpFramework;
 
@@ -12,6 +15,7 @@ import org.firstinspires.ftc.teamcode.opmodes.TeleOpFramework;
 public class V1_Component_Test extends TeleOpFramework {
     int shooterSpeed = 0;
     int velocityIncrement = 100;
+    int incrementIncrement = 5;
     boolean shooterOn = false;
     boolean manualIntake = true;
 
@@ -20,17 +24,23 @@ public class V1_Component_Test extends TeleOpFramework {
         super.init();
 
         // set control maps
-        controlMapDriver = Map.of(
-                Controller.Button.DPAD_UP, this::velocityUp,
-                Controller.Button.DPAD_DOWN, this::velocityDown,
-                Controller.Button.DPAD_RIGHT, this::velocityIncrementUp,
-                Controller.Button.DPAD_LEFT, this::velocityIncrementDown,
-                Controller.Button.SOUTH, this::shooterEnabled,
-                Controller.Button.NORTH, this::setSpeed600,
-                Controller.Button.EAST, this::intakeEnabled
+        controlMapDriver = Arrays.asList(
+                new ButtonMapping(Controller.Button.DPAD_UP, ButtonInteraction.PRESSED, this::velocityUp),
+                new ButtonMapping(Controller.Button.DPAD_DOWN, ButtonInteraction.PRESSED, this::velocityDown),
+                new ButtonMapping(Controller.Button.DPAD_RIGHT, ButtonInteraction.PRESSED, this::velocityIncrementUp),
+                new ButtonMapping(Controller.Button.DPAD_LEFT, ButtonInteraction.PRESSED, this::velocityIncrementDown),
+                new ButtonMapping(Controller.Button.SOUTH, ButtonInteraction.PRESSED, this::shooterEnabled),
+                new ButtonMapping(Controller.Button.NORTH, ButtonInteraction.PRESSED, this::setSpeed600),
+                new ButtonMapping(Controller.Button.EAST, ButtonInteraction.PRESSED, this::intakeEnabled)
         );
-        controlMapMeta = Map.of(
-                // add meta controls here
+        controlMapAnalogDriver = Arrays.asList(
+                // insert controls here
+        );
+        controlMapMeta = Arrays.asList(
+                // insert mappings here
+        );
+        controlMapAnalogMeta = Arrays.asList(
+                // insert controls here
         );
     }
 
@@ -63,7 +73,6 @@ public class V1_Component_Test extends TeleOpFramework {
         telemetry.addLine("Actual TPS: " + robot.getShooter().getVelocity());
         telemetry.addLine("TPS Increment: " + velocityIncrement);
         telemetry.addLine("Gate Open: " + robot.getShooter().getGateState());
-
         super.loop();
     }
 
@@ -72,8 +81,8 @@ public class V1_Component_Test extends TeleOpFramework {
     private void intakeEnabled() {manualIntake = !manualIntake;}
     private void velocityUp() {shooterSpeed += velocityIncrement;}
     private void velocityDown() {shooterSpeed -= velocityIncrement;}
-    private void velocityIncrementUp() {velocityIncrement += 10;}
-    private void velocityIncrementDown() {velocityIncrement -= 10;}
+    private void velocityIncrementUp() {velocityIncrement += incrementIncrement;}
+    private void velocityIncrementDown() {velocityIncrement -= incrementIncrement;}
     private void setSpeed600() {shooterSpeed = 600;}
 
 
