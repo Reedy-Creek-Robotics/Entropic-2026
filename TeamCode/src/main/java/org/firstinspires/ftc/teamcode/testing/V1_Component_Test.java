@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.testing;
 
+import static org.firstinspires.ftc.teamcode.game.Controller.AnalogControl.*;
+import static org.firstinspires.ftc.teamcode.game.Controller.Button.*;
+import static org.firstinspires.ftc.teamcode.opmodes.TeleOpFramework.ButtonInteraction.*;
+
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.game.Controller;
@@ -25,13 +30,14 @@ public class V1_Component_Test extends TeleOpFramework {
 
         // set control maps
         controlMapDriver = Arrays.asList(
-                new ButtonMapping(Controller.Button.DPAD_UP, ButtonInteraction.PRESSED, this::velocityUp),
-                new ButtonMapping(Controller.Button.DPAD_DOWN, ButtonInteraction.PRESSED, this::velocityDown),
-                new ButtonMapping(Controller.Button.DPAD_RIGHT, ButtonInteraction.PRESSED, this::velocityIncrementUp),
-                new ButtonMapping(Controller.Button.DPAD_LEFT, ButtonInteraction.PRESSED, this::velocityIncrementDown),
-                new ButtonMapping(Controller.Button.SOUTH, ButtonInteraction.PRESSED, this::shooterEnabled),
-                new ButtonMapping(Controller.Button.NORTH, ButtonInteraction.PRESSED, this::setSpeed600),
-                new ButtonMapping(Controller.Button.EAST, ButtonInteraction.PRESSED, this::intakeEnabled)
+                new ButtonMapping(DPAD_UP, PRESSED, this::velocityUp),
+                new ButtonMapping(DPAD_DOWN, PRESSED, this::velocityDown),
+                new ButtonMapping(DPAD_RIGHT, PRESSED, this::velocityIncrementUp),
+                new ButtonMapping(DPAD_LEFT, PRESSED, this::velocityIncrementDown),
+                new ButtonMapping(SOUTH, PRESSED, this::shooterEnabled),
+                new ButtonMapping(NORTH, PRESSED, this::setSpeed600),
+                new ButtonMapping(EAST, PRESSED, this::intakeEnabled),
+                new ButtonMapping(OPTIONS, PRESSED, this::resetPose)
         );
         controlMapAnalogDriver = Arrays.asList(
                 // insert controls here
@@ -54,13 +60,13 @@ public class V1_Component_Test extends TeleOpFramework {
         }
 
         if (manualIntake) {
-            double transferPower = driver.analogValue(Controller.AnalogControl.RIGHT_TRIGGER) - driver.analogValue(Controller.AnalogControl.LEFT_TRIGGER);
+            double transferPower = driver.analogValue(RIGHT_TRIGGER) - driver.analogValue(LEFT_TRIGGER);
             robot.getTransfer().setPower(transferPower);
         } else {
             robot.getTransfer().setPower(1.0);
         }
 
-        if (driver.isButtonDown(Controller.Button.RIGHT_BUMPER) || driver.isButtonDown(Controller.Button.LEFT_BUMPER)) {
+        if (driver.isButtonDown(RIGHT_BUMPER) || driver.isButtonDown(LEFT_BUMPER)) {
             robot.getShooter().openGate();
         } else {
             robot.getShooter().closeGate();
@@ -73,6 +79,8 @@ public class V1_Component_Test extends TeleOpFramework {
         telemetry.addLine("Actual TPS: " + robot.getShooter().getVelocity());
         telemetry.addLine("TPS Increment: " + velocityIncrement);
         telemetry.addLine("Gate Open: " + robot.getShooter().getGateState());
+        telemetry.addLine("Believed position: " + robot.getPose());
+
         super.loop();
     }
 
@@ -84,6 +92,7 @@ public class V1_Component_Test extends TeleOpFramework {
     private void velocityIncrementUp() {velocityIncrement += incrementIncrement;}
     private void velocityIncrementDown() {velocityIncrement -= incrementIncrement;}
     private void setSpeed600() {shooterSpeed = 600;}
+    private void resetPose() {robot.setPose(new Pose(36,12, Math.toRadians(270)));}
 
 
 

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.components;
 
+import static org.firstinspires.ftc.teamcode.game.BioBuzzConstants.GameElement.*;
+
 import android.annotation.SuppressLint;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -16,7 +18,6 @@ import org.firstinspires.ftc.teamcode.components.core.BaseComponent;
 import org.firstinspires.ftc.teamcode.components.core.Command;
 import org.firstinspires.ftc.teamcode.components.core.RobotContext;
 import org.firstinspires.ftc.teamcode.game.BioBuzzConstants;
-import org.firstinspires.ftc.teamcode.util.DistanceUtil;
 import org.firstinspires.ftc.teamcode.util.HardwareUtil;
 import org.firstinspires.ftc.teamcode.util.LogCatUtil;
 import org.firstinspires.ftc.teamcode.util.ScalingUtil;
@@ -29,54 +30,51 @@ public class Shooter extends BaseComponent {
     DcMotorEx shooter;
     Servo gate;
 
-    double degPerTick = 12.8571428571;
 
+    // Gate values
     double gateOpenPos = 0.45;
     double gateClosePos = 0.15;
-
     boolean gateOpen;
 
+    // Velocity values
+    double degPerTick = 12.8571428571;
     int velocityTolerance = 50;
-    int holdVelocity = 600;
-    boolean autoAdjustVelocity = false;
-
     private int targetVelocity;
+    int holdVelocity = 600;
 
-    private final Robot robot;
 
     ElapsedTime shootTimer;
-
     VoltageSensor batteryVoltageSensor;
-    
     LogCatUtil log;
     HardwareUtil hardwareUtil;
 
-
+    final static double DISTANCE_FROM_CENTER_TO_FRONT = 7.5;
     // Data in the format distance (inches from front of bot), velocities (TPS)
+    // also found on this spreadsheet: https://docs.google.com/spreadsheets/d/1-Y8eKEcR4YFD1imOm_1GJ0plRXVAlGFd0CeqCQO2Xx4/edit?gid=0#gid=0
+    //TODO: get more close distance testing
     public static final DataPoint[] tunedVelocitiesPollen = new DataPoint[] {
-        new DataPoint(22.0, 570),
-        new DataPoint(28.0, 560),
-        new DataPoint(34.0, 565),
-        new DataPoint(42.0, 570),
-        new DataPoint(48.0, 585),
-        new DataPoint(54.0, 605),
-        new DataPoint(60.0, 630)
+        new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 570),
+        new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
+        new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 565),
+        new DataPoint(42.0 + DISTANCE_FROM_CENTER_TO_FRONT, 570),
+        new DataPoint(48.0 + DISTANCE_FROM_CENTER_TO_FRONT, 585),
+        new DataPoint(54.0 + DISTANCE_FROM_CENTER_TO_FRONT, 605),
+        new DataPoint(60.0 + DISTANCE_FROM_CENTER_TO_FRONT, 630)
     };
     public static final DataPoint[] tunedVelocitiesNectar = new DataPoint[] {
-        new DataPoint(22.0, 590),
-        new DataPoint(28.0, 580),
-        new DataPoint(34.0, 580),
-        new DataPoint(42.0, 595),
-        new DataPoint(48.0, 615),
-        new DataPoint(54.0, 630),
-        new DataPoint(60.0, 635)
+        new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 590),
+        new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
+        new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
+        new DataPoint(42.0 + DISTANCE_FROM_CENTER_TO_FRONT, 595),
+        new DataPoint(48.0 + DISTANCE_FROM_CENTER_TO_FRONT, 615),
+        new DataPoint(54.0 + DISTANCE_FROM_CENTER_TO_FRONT, 630),
+        new DataPoint(60.0 + DISTANCE_FROM_CENTER_TO_FRONT, 635)
     };
 
-    public Shooter(RobotContext context, Robot robot) {
+    public Shooter(RobotContext context) {
         super(context);
         log = new LogCatUtil("Shooter");
         hardwareUtil = new HardwareUtil(log, hardwareMap);
-        this.robot = robot;
 
         shooter = hardwareUtil.getMotorEx("shooter");
         gate = hardwareUtil.getServo("shooterGate");
@@ -103,11 +101,6 @@ public class Shooter extends BaseComponent {
                 (int) shooter.getVelocity(),
                 targetVelocity,
                 isBusy()));
-
-        if (autoAdjustVelocity) {
-            double distanceToGoal = DistanceUtil.distanceBetween(robot.getPose(), robot.getTargetGoal());
-            this.targetVelocity = empiricalShooterVelocities(distanceToGoal, robot.getHeldElements().get(0));
-        }
 
         telemetry.addData("Shooter Current", getShooterCurrent());
         telemetry.addData("Gate Open", gateOpen);
@@ -180,9 +173,9 @@ public class Shooter extends BaseComponent {
      * @param ball type of ball entering the shooter
      * @return requisite TPS to make the shot
      */
-    public int empiricalShooterVelocities(double distance, BioBuzzConstants.Element ball) {
+    public static int empiricalShooterVelocities(double distance, BioBuzzConstants.GameElement ball) {
         if (ball == null)
-            ball = BioBuzzConstants.Element.POLLEN;
+            ball = POLLEN;
         DataPoint[] velocities = ball.isNectar() ? tunedVelocitiesNectar : tunedVelocitiesPollen;
 
         // find the index of the element just larger than the current distance
@@ -192,18 +185,18 @@ public class Shooter extends BaseComponent {
         if (index >= 0) {
             return velocities[index].velocity;
         }
-
-        index = -index - 2;
+        // convert binary search negative indices to actual indices
+        index = ~index;
         // if the velocity is outside tested values, return the most extreme value
         if (index == 0) {
             return velocities[0].velocity;
         }
         if (index == velocities.length) {
-            return velocities[velocities.length - 1].velocity;
+            return velocities[index - 1].velocity;
         }
 
-        DataPoint lowerBound = velocities[index];
-        DataPoint upperBound = velocities[index + 1];
+        DataPoint lowerBound = velocities[index - 1];
+        DataPoint upperBound = velocities[index];
 
         return (int) ScalingUtil.scaleLinear(
                 distance,
@@ -222,7 +215,6 @@ public class Shooter extends BaseComponent {
     }
 
     /**
-     *
      * @return current velocity of the shooter motor
      */
     public double getVelocity(){

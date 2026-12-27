@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.game.Controller.AnalogControl.LEFT_
 import static org.firstinspires.ftc.teamcode.game.Controller.AnalogControl.LEFT_STICK_Y;
 import static org.firstinspires.ftc.teamcode.game.Controller.AnalogControl.RIGHT_STICK_X;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -15,7 +16,7 @@ import org.firstinspires.ftc.teamcode.game.Controller;
 import java.util.List;
 import java.util.Map;
 
-@TeleOp(name = "TeleOpFramework: Do Not Run")
+@Disabled
 public class TeleOpFramework extends OpMode{
     protected RobotContext robotContext;
     protected Robot robot;

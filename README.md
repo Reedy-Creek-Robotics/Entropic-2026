@@ -64,7 +64,7 @@ The readme.md file located in the [/TeamCode/src/main/java/org/firstinspires/ftc
 ### Breaking Changes
 * The new AprilTag Cluster capability breaks legacy AprilTag OpModes resulting in compile errors for software that uses AprilTagDetection objects in both Android Studio and OnBot Java.
   * Legacy AprilTag OpModes must be updated to check whether the returned AprilTag is a cluster or singleton,
-     and cast the returned detection into the correct type to access its elements.  See below:    
+     and cast the returned detection into the correct type to access its gameElements.  See below:    
      
 	 **Old method for AprilTag processing**
     ```
@@ -409,7 +409,7 @@ voltage was not updated on driver station if OpMode did not send any telemetry.
 * Adds Blocks sample BasicOmniOpMode.
 * Updated CENTERSTAGE library AprilTag orientation quaternions
     * Thanks [@FromenActual](https://github.com/FromenActual)
-* Updated Java Sample ConceptTensorFlowObjectDetection.java to include missing elements needed for custom model support.
+* Updated Java Sample ConceptTensorFlowObjectDetection.java to include missing gameElements needed for custom model support.
 
 ### Bug Fixes
 * Fixes a problem where after October 1 the Driver Station will report as obsolete on v9.0 and prompt the user to update.
@@ -1084,7 +1084,7 @@ Version 5.5 requires Android Studio 4.0 or later.
 * Adds Skystone Vuforia image target data.
    * Includes sample Skystone Vuforia Navigation OpModes (Java).
    * Includes sample Skystone Vuforia Navigation OpModes (Blocks).
-* Adds TensorFlow inference model (.tflite) for Skystone game elements.
+* Adds TensorFlow inference model (.tflite) for Skystone game gameElements.
    * Includes sample Skystone TensorFlow OpModes (Java).
    * Includes sample Skystone TensorFlow OpModes (Blocks).
 * Removes older (season-specific) sample OpModes.

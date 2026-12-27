@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.geometry.Scalar;
 
 import java.util.Map;
 
-@TeleOp(name = "Distance Sensor test")
+@TeleOp(name = "Distance Sensor test", group = "testing")
 public class DistanceSensorTest extends OpMode {
     protected Controller driver;
     protected Controller meta;

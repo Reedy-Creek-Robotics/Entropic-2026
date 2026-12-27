@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.components.Shooter;
 import org.firstinspires.ftc.teamcode.game.Controller;
 
 //@Disabled
-@TeleOp
+@TeleOp(name="Shooter Velocity Test", group="testing")
 public class ShooterVelocityTest extends OpMode {
 
     Controller controller;

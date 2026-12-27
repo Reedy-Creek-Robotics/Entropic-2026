@@ -35,16 +35,13 @@ public class DriveTrain extends BaseComponent {
     private LogCatUtil log;
     private HardwareUtil hardwareUtil;
 
-    private Robot robot;
 
     public static DriveTuner driveTuner;
     public static OdometryTuner odometryTuner;
     public Follower follower;
 
-    public DriveTrain(RobotContext context, Robot robot) {
+    public DriveTrain(RobotContext context) {
         super(context);
-
-        this.robot = robot;
 
         log = new LogCatUtil("DriveTrain");
         hardwareUtil = new HardwareUtil(log, hardwareMap);
@@ -86,11 +83,8 @@ public class DriveTrain extends BaseComponent {
 
     @Override
     public void update() {
+        follower.update();
     }
-    public DriveTrain(RobotContext context){
-        this(context, null);
-    }
-
     public Follower getFollower(){
         return follower;
     }

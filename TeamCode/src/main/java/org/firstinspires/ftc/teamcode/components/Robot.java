@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.components;
 
+import static org.firstinspires.ftc.teamcode.game.BioBuzzConstants.*;
+import static org.firstinspires.ftc.teamcode.game.BioBuzzConstants.GameElement.*;
+
 import android.annotation.SuppressLint;
 
 
@@ -13,9 +16,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.components.core.BaseComponent;
 import org.firstinspires.ftc.teamcode.components.core.RobotContext;
 import org.firstinspires.ftc.teamcode.components.core.RobotDescriptor;
-import org.firstinspires.ftc.teamcode.game.BioBuzzConstants;
-import org.firstinspires.ftc.teamcode.util.ErrorUtil;
-import org.firstinspires.ftc.teamcode.util.FileUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,10 +47,10 @@ public class Robot extends BaseComponent {
         this.lynxModules = hardwareMap.getAll(LynxModule.class);
 
         // START COMPONENTS
-        driveTrain = new DriveTrain(context, this);
-        transfer = new Transfer(context, this);
-//        turret = new Turret(context, this);
-        shooter = new Shooter(context, this);
+        driveTrain = new DriveTrain(context);
+        transfer = new Transfer(context);
+//        turret = new Turret(context);
+        shooter = new Shooter(context);
         // END COMPONENTS
 
         addSubComponents(driveTrain, transfer, shooter);
@@ -116,25 +116,26 @@ public class Robot extends BaseComponent {
     public Pose getPose() {
         return this.driveTrain.getFollower().pose();
     }
+    public void setPose(Pose pose) {this.driveTrain.setPos(pose);}
     public Pose getTargetGoal() {
         Pose location = this.getPose();
         if (context.alliance) { // if blue
             if (location.y() < 72)
-                return BioBuzzConstants.blueHive1;
+                return blueHive1;
             else
-                return BioBuzzConstants.blueHive2;
+                return blueHive2;
         } else {
             if (location.y() < 72)
-                return BioBuzzConstants.redHive1;
+                return redHive1;
             else
-                return BioBuzzConstants.redHive2;
+                return redHive2;
         }
     }
-    public List<BioBuzzConstants.Element> getHeldElements() {
+    public List<GameElement> getHeldElements() {
         //TODO: implement with color sensor and transfer
-        List<BioBuzzConstants.Element> elements = new ArrayList<>();
-        elements.add(BioBuzzConstants.Element.POLLEN);
-        return elements;
+        List<GameElement> gameElements = new ArrayList<>();
+        gameElements.add(POLLEN);
+        return gameElements;
     }
 
     @SuppressLint("DefaultLocale")
@@ -202,8 +203,9 @@ public class Robot extends BaseComponent {
     public static class RobotState {
         private RobotContext robotContext;
         private Pose robotPose;
-        private List<BioBuzzConstants.Element> heldBalls;
-        public RobotState(RobotContext robotContext, Pose robotPose, List<BioBuzzConstants.Element> heldBalls){
+        private List<GameElement> heldBalls;
+        // eventually add turret pose here
+        public RobotState(RobotContext robotContext, Pose robotPose, List<GameElement> heldBalls){
             this.robotContext = robotContext;
             this.robotPose = robotPose;
             this.heldBalls = heldBalls;
@@ -217,7 +219,7 @@ public class Robot extends BaseComponent {
             return robotPose;
         }
 
-        public List<BioBuzzConstants.Element> heldBalls() {
+        public List<GameElement> heldBalls() {
             return heldBalls;
         }
     }

@@ -91,6 +91,7 @@ public class Turret extends BaseComponent {
         turretMotor = hardwareUtil.getMotorEx("turret");
         resetSwitch = hardwareUtil.getTouchSensor("resetSwitch");
 
+        //TODO: make this component independent of robot to reduce spaghetti
         this.robot = robot;
     }
 

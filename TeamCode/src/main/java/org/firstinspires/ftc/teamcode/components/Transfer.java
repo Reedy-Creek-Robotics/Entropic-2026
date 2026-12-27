@@ -25,14 +25,12 @@ public class Transfer extends BaseComponent {
      */
     static String logTag = "Intake";
 
-    public Transfer(RobotContext context, Robot robot) {
+    public Transfer(RobotContext context) {
         super(context);
 
         log = new LogCatUtil(logTag);
 
         hardwareUtil = new HardwareUtil(log, hardwareMap);
-
-        this.robot = robot;
 
         transferMotor = hardwareUtil.getMotorEx("transfer");
     }
