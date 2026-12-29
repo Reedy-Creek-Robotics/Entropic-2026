@@ -51,8 +51,13 @@ public class Shooter extends BaseComponent {
     final static double DISTANCE_FROM_CENTER_TO_FRONT = 7.5;
     // Data in the format distance (inches from front of bot), velocities (TPS)
     // also found on this spreadsheet: https://docs.google.com/spreadsheets/d/1-Y8eKEcR4YFD1imOm_1GJ0plRXVAlGFd0CeqCQO2Xx4/edit?gid=0#gid=0
-    //TODO: get more close distance testing
     public static final DataPoint[] tunedVelocitiesPollen = new DataPoint[] {
+        new DataPoint(14.0 + DISTANCE_FROM_CENTER_TO_FRONT, 610),
+        new DataPoint(15.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
+        new DataPoint(16.0 + DISTANCE_FROM_CENTER_TO_FRONT, 575), // first consistent
+        new DataPoint(17.0 + DISTANCE_FROM_CENTER_TO_FRONT, 565),
+        new DataPoint(18.0 + DISTANCE_FROM_CENTER_TO_FRONT, 565),
+        new DataPoint(19.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
         new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
         new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
         new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 565),
@@ -62,6 +67,10 @@ public class Shooter extends BaseComponent {
         new DataPoint(60.0 + DISTANCE_FROM_CENTER_TO_FRONT, 630)
     };
     public static final DataPoint[] tunedVelocitiesNectar = new DataPoint[] {
+        new DataPoint(18.0 + DISTANCE_FROM_CENTER_TO_FRONT, 720),
+        new DataPoint(19.0 + DISTANCE_FROM_CENTER_TO_FRONT, 670),
+        new DataPoint(20.0 + DISTANCE_FROM_CENTER_TO_FRONT, 660),
+        new DataPoint(21.0 + DISTANCE_FROM_CENTER_TO_FRONT, 625), // first consistent
         new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 590),
         new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 590),
         new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
@@ -339,7 +348,7 @@ public class Shooter extends BaseComponent {
 
         @Override
         public int compareTo(DataPoint other) {
-            return (int) Math.signum((this.distance - other.distance));
+            return (int) Math.signum(this.distance - other.distance);
         }
     }
 }

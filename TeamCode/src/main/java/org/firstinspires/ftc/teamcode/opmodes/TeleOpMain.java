@@ -87,6 +87,8 @@ public class TeleOpMain extends TeleOpFramework {
         telemetry.addLine("Actual TPS: " + robot.getShooter().getVelocity());
         telemetry.addLine("Gate Open: " + robot.getShooter().getGateState());
         telemetry.addLine("Believed Position" + robot.getPose());
+        telemetry.addLine("Shooting Distance: " + Math.round(distanceToGoal * 100) / 100.0);
+        telemetry.addLine("Ball Type: " + ballType);
 
         // run buttons and update the robot
         super.loop();
