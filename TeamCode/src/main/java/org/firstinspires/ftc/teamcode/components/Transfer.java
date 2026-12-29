@@ -17,6 +17,7 @@ public class Transfer extends BaseComponent {
     LogCatUtil log;
     HardwareUtil hardwareUtil;
     DcMotorEx transferMotor;
+    DcMotorEx intakeMotor;
 
     Robot robot;
 
@@ -33,16 +34,21 @@ public class Transfer extends BaseComponent {
         hardwareUtil = new HardwareUtil(log, hardwareMap);
 
         transferMotor = hardwareUtil.getMotorEx("transfer");
+        intakeMotor = hardwareUtil.getMotorEx("intake");
     }
 
     @Override
     public void init() {
         transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void setPower(double power){
         transferMotor.setPower(power);
+        intakeMotor.setPower(power);
     }
 
     public void runTransferCommand(double power){

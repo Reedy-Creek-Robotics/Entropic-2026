@@ -25,7 +25,6 @@ import org.firstinspires.ftc.teamcode.util.RobotFieldConversionUtil;
 
 @TeleOp(name = "Main TeleOp")
 public class TeleOpMain extends TeleOpFramework {
-    boolean shooterOn = false;
     int targetVelocity;
     boolean manualIntake = true;
     GameElement ballType = POLLEN;
@@ -35,7 +34,6 @@ public class TeleOpMain extends TeleOpFramework {
         super.init();
 
         controlMapDriver = Arrays.asList(
-                new ButtonMapping(SOUTH, PRESSED, this::shooterEnabled),
                 new ButtonMapping(EAST, PRESSED, this::intakeEnabled),
                 new ButtonMapping(WEST, PRESSED, this::switchBall),
                 new ButtonMapping(LEFT_BUMPER, DOWN, this::openGate),
@@ -75,12 +73,9 @@ public class TeleOpMain extends TeleOpFramework {
         }
 
         // set shooter velocity
-        if (shooterOn) {
-            double distanceToGoal = DistanceUtil.distanceBetween(robot.getPose(), robot.getTargetGoal());
-            targetVelocity = Shooter.empiricalShooterVelocities(distanceToGoal, ballType);
-        } else {
-            targetVelocity = 0;
-        }
+        double distanceToGoal = DistanceUtil.distanceBetween(robot.getPose(), robot.getTargetGoal());
+        targetVelocity = Shooter.empiricalShooterVelocities(distanceToGoal, ballType);
+
         robot.getShooter().setVelocity(targetVelocity);
 
         // close the gate by default (it's reopened by button mappings later in the frame)
@@ -88,7 +83,6 @@ public class TeleOpMain extends TeleOpFramework {
 
         /* TELEMETRY */
         telemetry.addData("Alliance", robotContext.getAlliance());
-        telemetry.addLine("Shooter On: " + shooterOn);
         telemetry.addLine("Target TPS: " + targetVelocity);
         telemetry.addLine("Actual TPS: " + robot.getShooter().getVelocity());
         telemetry.addLine("Gate Open: " + robot.getShooter().getGateState());
@@ -99,7 +93,6 @@ public class TeleOpMain extends TeleOpFramework {
     }
 
     // BUTTON EFFECTS
-    private void shooterEnabled() {shooterOn = ! shooterOn;}
     private void openGate() {robot.getShooter().openGate();}
     private void intakeEnabled() {manualIntake = !manualIntake;}
     private void resetPose() {robot.setPose(new Pose(36,12, Math.toRadians(270)));}

@@ -53,7 +53,7 @@ public class Shooter extends BaseComponent {
     // also found on this spreadsheet: https://docs.google.com/spreadsheets/d/1-Y8eKEcR4YFD1imOm_1GJ0plRXVAlGFd0CeqCQO2Xx4/edit?gid=0#gid=0
     //TODO: get more close distance testing
     public static final DataPoint[] tunedVelocitiesPollen = new DataPoint[] {
-        new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 570),
+        new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
         new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 560),
         new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 565),
         new DataPoint(42.0 + DISTANCE_FROM_CENTER_TO_FRONT, 570),
@@ -63,9 +63,9 @@ public class Shooter extends BaseComponent {
     };
     public static final DataPoint[] tunedVelocitiesNectar = new DataPoint[] {
         new DataPoint(22.0 + DISTANCE_FROM_CENTER_TO_FRONT, 590),
-        new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
+        new DataPoint(28.0 + DISTANCE_FROM_CENTER_TO_FRONT, 590),
         new DataPoint(34.0 + DISTANCE_FROM_CENTER_TO_FRONT, 580),
-        new DataPoint(42.0 + DISTANCE_FROM_CENTER_TO_FRONT, 595),
+        new DataPoint(42.0 + DISTANCE_FROM_CENTER_TO_FRONT, 610),
         new DataPoint(48.0 + DISTANCE_FROM_CENTER_TO_FRONT, 615),
         new DataPoint(54.0 + DISTANCE_FROM_CENTER_TO_FRONT, 630),
         new DataPoint(60.0 + DISTANCE_FROM_CENTER_TO_FRONT, 635)
@@ -86,7 +86,7 @@ public class Shooter extends BaseComponent {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        setPIDFCoefficients(new PIDFCoefficients(600, 3, 0, 0, MotorControlAlgorithm.PIDF));
+        setPIDFCoefficients(new PIDFCoefficients(400, 3, 0, 0, MotorControlAlgorithm.PIDF));
         shootTimer = new ElapsedTime();
 
         // ensure the velocity data is sorted for future binary searches
